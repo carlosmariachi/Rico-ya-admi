@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RICO YA - ADMIN</title>
+<style>
+body{font-family:Arial;background:#f5f5f5;margin:0;padding:15px}
+h1{color:#E4002B;text-align:center}
+.card{background:#fff;padding:15px;border-radius:12px;margin-bottom:15px}
+label{font-weight:bold;display:block;margin-top:10px}
+input,select,textarea{width:100%;padding:10px;margin-top:5px;border:1px solid #ddd;border-radius:8px;box-sizing:border-box}
+button{background:#E4002B;color:#fff;border:0;padding:12px;width:100%;border-radius:10px;font-weight:bold;margin-top:10px;font-size:16px}
+.btn2{background:#111}
+img{width:100%;border-radius:10px;margin-top:8px}
+.tienda{background:#fff;padding:12px;border-radius:10px;margin-top:10px}
+</style>
+</head>
+<body>
+<h1>RICO YA - ADMIN</h1>
+<div class="card">
+<h2>+ Agregar Nueva Tienda</h2>
+<label>Nombre de la Tienda</label>
+<input id="nombre" placeholder="Ej: Crocanticas">
+<label>Tipo de Comida</label>
+<select id="tipo">
+<option>Comida Rápida</option>
+<option>Pizzería</option>
+<option>Restaurante</option>
+<option>Almuerzos</option>
+<option>Empanadas</option>
+<option>Desayunos</option>
+</select>
+<label>Dueño / WhatsApp</label>
+<input id="dueno" placeholder="Nombre y WhatsApp">
+<label>Dirección</label>
+<input id="direccion" placeholder="Dirección">
+<label>Horario</label>
+<input id="horario" placeholder="Ej: 8am - 10pm">
+<label>Costo de Envío $</label>
+<input id="envio" type="number" placeholder="1.50">
+<label>Pedido Mínimo $</label>
+<input id="minimo" type="number" placeholder="5">
+<label>Foto / Logo de la Tienda</label>
+<input type="file" accept="image/*" onchange="verFoto(this,'fotoTienda')">
+<img id="fotoTienda" style="display:none">
+<h3>Menú - Lo que tiene la comida</h3>
+<label>Nombre del Plato</label>
+<input id="plato" placeholder="Ej: Empanada de Pollo">
+<label>Precio $</label>
+<input id="precioPlato" type="number" placeholder="1.50">
+<label>Foto de la Comida</label>
+<input type="file" accept="image/*" onchange="verFoto(this,'fotoPlato')">
+<img id="fotoPlato" style="display:none">
+<button onclick="agregarPlato()">+ Agregar Más Producto</button>
+<div id="listaPlatos"></div>
+<h3>Bebidas</h3>
+<label>Nombre de la Bebida</label>
+<input id="bebida" placeholder="Ej: Coca Cola">
+<label>Precio $</label>
+<input id="precioBebida" type="number" placeholder="1.50">
+<label>Foto de la Bebida</label>
+<input type="file" accept="image/*" onchange="verFoto(this,'fotoBebida')">
+<img id="fotoBebida" style="display:none">
+<button onclick="agregarBebida()">+ Agregar Más Bebida</button>
+<div id="listaBebidas"></div>
+<button class="btn2" onclick="guardar()">GUARDAR TIENDA</button>
+</div>
+<h2>Tiendas Guardadas</h2>
+<div id="tiendas"></div>
+<script>
+let platos=[], bebidas=[];
+function verFoto(input,id){
+  let f=input.files[0]; if(!f) return;
+  let r=new FileReader(); r.onload=e=>{let im=document.getElementById(id); im.src=e.target.result; im.style.display='block'; im.dataset.src=e.target.result;}
+  r.readAsDataURL(f);
+}
+function agregarPlato(){
+  let n=document.getElementById('plato').value;
+  let p=document.getElementById('precioPlato').value;
+  let foto=document.getElementById('fotoPlato').dataset.src||'';
+  if(!n) return alert('Pon nombre del plato');
+  platos.push({n,p,foto});
+  document.getElementById('listaPlatos').innerHTML+=`<div>✅ ${n} - $${p}</div>`;
+  document.getElementById('plato').value=''; document.getElementById('precioPlato').value='';
+}
+function agregarBebida(){
+  let n=document.getElementById('bebida').value;
+  let p=document.getElementById('precioBebida').value;
+  let foto=document.getElementById('fotoBebida').dataset.src||'';
+  if(!n) return alert('Pon nombre de la bebida');
+  bebidas.push({n,p,foto});
+  document.getElementById('listaBebidas').innerHTML+=`<div>🥤 ${n} - $${p}</div>`;
+  document.getElementById('bebida').value=''; document.getElementById('precioBebida').value='';
+}
+function guardar(){
+  let t={nombre:document.getElementById('nombre').value, tipo:document.getElementById('tipo').value, dueno:document.getElementById('dueno').value, direccion:document.getElementById('direccion').value, horario:document.getElementById('horario').value, envio:document.getElementById('envio').value, minimo:document.getElementById('minimo').value, foto:document.getElementById('fotoTienda').dataset.src||'', platos, bebidas};
+  if(!t.nombre) return alert('Pon nombre de la tienda');
+  let todas=JSON.parse(localStorage.getItem('rico_tiendas')||'[]'); todas.push(t); localStorage.setItem('rico_tiendas', JSON.stringify(todas));
+  alert('Tienda guardada!'); location.reload();
+}
+function mostrar(){
+  let todas=JSON.parse(localStorage.getItem('rico_tiendas')||'[]');
+  document.getElementById('tiendas').innerHTML=todas.map(t=>`<div class="tienda"><b>${t.nombre}</b> - ${t.tipo}<br>Platos: ${t.platos.length} | Bebidas: ${t.bebidas.length}<br>${t.direccion||''}</div>`).join('');
+}
+mostrar();
+</script>
+</body>
+</html>
