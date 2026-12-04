@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RICO YA - TIENDA</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:Arial;background:#f5f5f5;margin:0;padding:0}
+header{background:#E4002B;color:#fff;padding:15px;text-align:center;position:sticky;top:0;z-index:10}
+header h1{margin:0;font-size:24px}
+header p{margin:5px 0 0;font-size:14px;opacity:.9}
+.wrap{padding:15px;max-width:800px;margin:auto}
+.card{background:#fff;padding:20px;border-radius:14px;margin-bottom:15px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+input{width:100%;padding:14px;margin-top:10px;border:1px solid #ddd;border-radius:10px;font-size:16px}
+button{border:0;border-radius:10px;padding:14px;width:100%;font-weight:bold;font-size:17px;margin-top:10px;cursor:pointer}
+.btn-rojo{background:#E4002B;color:#fff}
+.btn-verde{background:#1da851;color:#fff}
+.btn-negro{background:#111;color:#fff}
+.btn-gris{background:#eee;color:#333}
+.btn-chico{width:auto;padding:10px 16px;font-size:15px;margin:5px 5px 0 0}
+.pedido{border-left:6px solid #E4002B}
+.pedido.aceptado{border-left-color:#ff9800}
+.pedido.listo{border-left-color:#1da851}
+.pedido.rechazado{border-left-color:#888;opacity:.6}
+.badge{display:inline-block;padding:5px 10px;border-radius:20px;font-size:13px;font-weight:bold;color:#fff;background:#E4002B}
+.badge.naranja{background:#ff9800}
+.badge.verde{background:#1da851}
+.badge.gris{background:#888}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.estado{font-size:28px}
+.abierto{color:#1da851}
+.cerrado{color:#E4002B}
+.item{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px dashed #eee}
+.total{font-size:20px;font-weight:bold;text-align:right;margin-top:10px}
+.oculto{display:none}
+.centro{text-align:center}
+.logo{font-size:50px}
+</style>
+</head>
+<body>
+
+<!-- PANTALLA LOGIN -->
+<div id="login" class="wrap">
+  <div class="card centro">
+    <div class="logo">🍔</div>
+    <h1 style="color:#E4002B;margin:5px 0">RICO YA</h1>
+    <p style="margin:0;color:#666"><b>APP DE LA TIENDA</b><br>Entra con tu usuario y clave</p>
+    <input id="usuario" placeholder="Usuario  Ej: crocanticas" autocomplete="off">
+    <input id="clave" type="password" placeholder="Clave  Ej: 1234">
+    <button class="btn-rojo" onclick="entrar()">ENTRAR A MI TIENDA</button>
+    <p id="errorLogin" style="color:red;display:none;margin-top:10px">Usuario o clave incorrecta</p>
+    <p style="font-size:13px;color:#999;margin-top:15px">Si olvidaste tu clave, llama a Rico Ya</p>
+  </div>
+</div>
+
+<!-- PANTALLA TIENDA -->
+<div id="app" class="oculto">
+<header>
+  <h1 id="nombreTienda">MI TIENDA</h1>
+  <p id="usuarioTienda">@usuario • RICO YA NEGOCIOS</p>
+</header>
+
+<div class="wrap">
+  <div class="card centro">
+    <div class="top">
+      <div style="text-align:left">
+        <div style="font-size:13px;color:#888">ESTADO DE LA TIENDA</div>
+        <div id="textoEstado" class="estado abierto">● ABIERTA</div>
+      </div>
+      <button id="btnEstado" class="btn-chico btn-negro" onclick="cambiarEstado()">Cerrar Tienda</button>
+    </div>
+    <button class="btn-gris" onclick="simularPedido()">🔔 Probar sonido / Simular pedido nuevo</button>
+    <button class="btn-gris" onclick="salir()">Salir / Cerrar sesión</button>
+  </div>
+
+  <h2>🔥 Pedidos Nuevos <span id="contador"></span></h2>
+  <div id="listaPedidos"></div>
+
+  <div class="card centro">
+    <h3>¿Cómo funciona?</h3>
+    <p style="color:#666">1. Llega un pedido y suena la tablet<br>2. Le das ACEPTAR<br>3. Cuando esté listo, le das LISTO PARA RECOGER<br>4. El motorizado viene a buscarlo</p>
+  </div>
+</div>
+</div>
+
+<script>
+// ===== AQUÍ AGREGAS MÁS TIENDAS =====
+// Formato: "usuario": {clave:"1234", nombre:"Nombre Bonito"}
+let USUARIOS = {
+  "crocanticas": {clave:"1234", nombre:"CROCANTICAS"},
+  "demo": {clave:"1234", nombre:"TIENDA DEMO"},
+  "pizza": {clave:"1234", nombre:"PIZZERÍA DEMO"}
+};
+
+let usuarioActual = "";
+let tiendaActual = "";
+let abierto = true;
+let pedidos = [];
+
+function sonar(){
+  try{
+    let ctx = new (window.AudioContext||window.webkitAudioContext)();
+    for(let i=0;i<3;i++){
+      let o = ctx.createOscillator(); let g = ctx.createGain();
+      o.connect(g); g.connect(ctx.destination);
+      o.frequency.value = 880; o.type="sine";
+      g.gain.setValueAtTime(0.3, ctx.currentTime + i*0.4);
+      o.start(ctx.currentTime + i*0.4); o.stop(ctx.currentTime + i*0.4 + 0.3);
+    }
+  }catch(e){}
+}
+
+function entrar(){
+  let u = document.getElementById('usuario').value.trim().toLowerCase();
+  let c = document.getElementById('clave').value.trim();
+  if(USUARIOS[u] && USUARIOS[u].clave === c){
+    usuarioActual = u;
+    tiendaActual = USUARIOS[u].nombre;
+    localStorage.setItem('rico_tienda_logueada', u);
+    document.getElementById('login').classList.add('oculto');
+    document.getElementById('app').classList.remove('oculto');
+    document.getElementById('nombreTienda').innerText = tiendaActual;
+    document.getElementById('usuarioTienda').innerText = "@" + u + " • RICO YA NEGOCIOS";
+    cargarPedidos();
+    // Pedido de ejemplo la primera vez
+    if(pedidos.length===0){
+      pedidos = [
+        {id:1, cliente:"María - Centro", items:[{n:"Empanada de Pollo x2", p:3.00},{n:"Coca Cola", p:1.50}], total:4.50, estado:"nuevo", hora:"Hace 2 min"},
+        {id:2, cliente:"José - Av. Principal", items:[{n:"Hamburguesa Clásica", p:5.00}], total:5.00, estado:"nuevo", hora:"Hace 5 min"}
+      ];
+      guardar();
+    }
+    mostrar();
+  } else {
+    document.getElementById('errorLogin').style.display='block';
+  }
+}
+
+function salir(){
+  localStorage.removeItem('rico_tienda_logueada');
+  location.reload();
+}
+
+function cambiarEstado(){
+  abierto = !abierto;
+  document.getElementById('textoEstado').innerText = abierto ? "● ABIERTA" : "● CERRADA";
+  document.getElementById('textoEstado').className = abierto ? "estado abierto" : "estado cerrado";
+  document.getElementById('btnEstado').innerText = abierto ? "Cerrar Tienda" : "Abrir Tienda";
+}
+
+function cargarPedidos(){
+  pedidos = JSON.parse(localStorage.getItem('rico_pedidos_'+usuarioActual) || '[]');
+}
+function guardar(){
+  localStorage.setItem('rico_pedidos_'+usuarioActual, JSON.stringify(pedidos));
+}
+
+function simularPedido(){
+  let id = Date.now();
+  pedidos.unshift({id:id, cliente:"Cliente Nuevo - Prueba", items:[{n:"Empanada de Queso x1", p:1.50},{n:"Jugo Natural", p:2.00}], total:3.50, estado:"nuevo", hora:"Ahora mismo"});
+  guardar(); mostrar(); sonar();
+  alert("¡Llegó un pedido nuevo! Así va a sonar en la tablet real.");
+}
+
+function cambiarPedido(id, nuevoEstado){
+  let p = pedidos.find(x=>x.id===id);
+  if(!p) return;
+  if(nuevoEstado==='rechazado' && !confirm("¿Seguro que quieres rechazar este pedido?")) return;
+  p.estado = nuevoEstado;
+  guardar(); mostrar();
+  if(nuevoEstado==='aceptado') alert("Pedido aceptado. ¡A prepararlo!");
+  if(nuevoEstado==='listo') alert("Pedido marcado como LISTO. El motorizado ya viene.");
+}
+
+function mostrar(){
+  let div = document.getElementById('listaPedidos');
+  document.getElementById('contador').innerText = pedidos.filter(p=>p.estado==='nuevo').length ? "("+pedidos.filter(p=>p.estado==='nuevo').length+" nuevos)" : "";
+  if(pedidos.length===0){
+    div.innerHTML = `<div class="card centro"><p style="font-size:40px;margin:0">😴</p><p>No hay pedidos todavía.<br>Dale a "Simular pedido nuevo" para probar.</p></div>`;
+    return;
+  }
+  div.innerHTML = pedidos.map(p=>{
+    let clase = p.estado==='nuevo' ? 'pedido' : p.estado==='aceptado' ? 'pedido aceptado' : p.estado==='listo' ? 'pedido listo' : 'pedido rechazado';
+    let badge = p.estado==='nuevo' ? '<span class="badge">NUEVO</span>' : p.estado==='aceptado' ? '<span class="badge naranja">PREPARANDO</span>' : p.estado==='listo' ? '<span class="badge verde">LISTO</span>' : '<span class="badge gris">RECHAZADO</span>';
+    let botones = "";
+    if(p.estado==='nuevo') botones = `<button class="btn-verde" onclick="cambiarPedido(${p.id},'aceptado')">✅ ACEPTAR PEDIDO</button><button class="btn-gris" onclick="cambiarPedido(${p.id},'rechazado')">❌ Rechazar</button>`;
+    if(p.estado==='aceptado') botones = `<button class="btn-verde" onclick="cambiarPedido(${p.id},'listo')">🛵 LISTO PARA RECOGER</button>`;
+    let items = p.items.map(i=>`<div class="item"><span>${i.n}</span><b>$${i.p.toFixed(2)}</b></div>`).join('');
+    return `<div class="card ${clase}"><div class="top"><b>Pedido #${String(p.id).slice(-4)} • ${p.cliente}</b>${badge}</div><p style="color:#888;font-size:13px;margin:5px 0">${p.hora}</p>${items}<div class="total">Total a cobrar: $${p.total.toFixed(2)}</div>${botones}</div>`;
+  }).join('');
+}
+
+// Si ya estaba logueado, entra directo
+let guardado = localStorage.getItem('rico_tienda_logueada');
+if(guardado && USUARIOS[guardado]){
+  document.getElementById('usuario').value = guardado;
+  document.getElementById('clave').value = USUARIOS[guardado].clave;
+  entrar();
+}
+</script>
+</body>
+</html>
