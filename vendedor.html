@@ -5,41 +5,36 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Tienda Roberto</title>
 <style>
-body { background: #FFF7ED; padding: 16px; font-family: system-ui; }
-.card { background: white; padding: 18px; border-radius: 16px; max-width: 420px; margin: 20px auto; }
-input { width: 100%; padding: 12px; margin: 8px 0; border-radius: 10px; border: 1px solid #ddd; }
-button { width: 100%; padding: 13px; background: #EA580C; color: white; border: none; border-radius: 12px; font-weight: 700; }
+body{background:#FFF7ED;padding:16px;font-family:system-ui}
+.card{background:white;padding:18px;border-radius:16px;max-width:420px;margin:20px auto}
+input{width:100%;padding:12px;margin:8px 0;border-radius:10px;border:1px solid #ddd}
+button{width:100%;padding:13px;background:#EA580C;color:white;border:none;border-radius:12px;font-weight:700;margin-top:8px}
 </style>
 </head>
 <body>
-
 <div class="card" id="login">
 <h2>🥪 Tostadas Roberto</h2>
-<p>Entra con tu usuario y clave</p>
-<input id="u" placeholder="Usuario">
+<input id="u" placeholder="Usuario" autocapitalize="none">
 <input id="p" type="password" placeholder="Clave">
 <button onclick="entrar()">Entrar</button>
 <p id="err" style="color:red"></p>
 </div>
-
 <div class="card" id="panel" style="display:none">
 <h2>✅ ¡Hola Roberto!</h2>
 <p>Tienda abierta</p>
 <h3>Pedidos de hoy:</h3>
-<p>Todavía no hay pedidos.</p>
-<button onclick="location.reload()">Actualizar pedidos</button>
+<p>Por ahora los pedidos te llegan por WhatsApp. Cuando el cliente pide, te llega el mensaje a tu WhatsApp.</p>
+<button onclick="salir()">Salir</button>
 </div>
-
 <script>
-function entrar() {
-  if (document.getElementById('u').value == 'roberto' && document.getElementById('p').value == '1234') {
-    document.getElementById('login').style.display = 'none';
-    document.getElementById('panel').style.display = 'block';
-  } else {
-    document.getElementById('err').innerText = 'Usuario o clave malos, prueba roberto / 1234';
-  }
+if(localStorage.getItem('roberto')=='si'){mostrar()}
+function entrar(){
+  if(document.getElementById('u').value.toLowerCase()=='roberto' && document.getElementById('p').value=='1234'){
+    localStorage.setItem('roberto','si'); mostrar();
+  } else { document.getElementById('err').innerText='Prueba roberto / 1234 todo en minúscula'; }
 }
+function mostrar(){document.getElementById('login').style.display='none';document.getElementById('panel').style.display='block';}
+function salir(){localStorage.removeItem('roberto');location.reload();}
 </script>
-
 </body>
 </html>
