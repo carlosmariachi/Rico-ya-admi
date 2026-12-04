@@ -1,72 +1,11 @@
 <!DOCTYPE html>
-<html lang="es">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Rico Ya - Pide Rico en Los Alcarrizos</title>
-<style>
-*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,Arial}
-body{background:#FFF7ED}
-header{background:#EA580C;color:white;padding:18px;text-align:center;position:sticky;top:0;z-index:10}
-header h1{font-size:28px} header p{opacity:.9;font-size:14px}
-.search{padding:14px}
-.search input{width:100%;padding:14px;border-radius:14px;border:1px solid #ddd;font-size:16px}
-.cats{display:flex;gap:8px;overflow:auto;padding:0 14px 10px}
-.cats button{white-space:nowrap;padding:8px 14px;border-radius:999px;border:1px solid #FDBA74;background:white;cursor:pointer}
-.cats button.active{background:#EA580C;color:white}
-.grid{padding:14px;display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.card{background:white;border-radius:18px;overflow:hidden;box-shadow:0 4px 14px rgba(0,0,0,.08)}
-.card img{width:100%;height:130px;object-fit:cover;background:#eee}
-.card-body{padding:10px}
-.card-body h3{font-size:16px}
-.card-body p{font-size:12px;color:#666;margin:4px 0}
-.badge{display:inline-block;background:#FEF3C7;color:#92400E;font-size:11px;padding:3px 8px;border-radius:999px}
-.btn{display:block;text-align:center;background:#25D366;color:white;text-decoration:none;padding:10px;border-radius:10px;margin-top:8px;font-weight:700}
-.empty{text-align:center;padding:40px;color:#888;grid-column:1/-1}
-@media(max-width:380px){.grid{grid-template-columns:1fr}}
-</style>
-</head>
-<body>
-<header><h1>🍔 Rico Ya</h1><p>Comida rica en Los Alcarrizos • Pide por WhatsApp</p></header>
-<div class="search"><input id="buscador" placeholder="🔍 Buscar arepa, tostada, pollo..."></div>
-<div class="cats" id="cats"></div>
-<div class="grid" id="grid"><p class="empty">Cargando tiendas...</p></div>
-
-<script>
-let tiendas=[], catActiva="Todas";
-async function cargar(){
-  try{
-    let r=await fetch("tiendas.json?v="+Date.now());
-    tiendas=await r.json();
-  }catch(e){ tiendas=JSON.parse(localStorage.getItem("rico_ya_tiendas")||"[]"); }
-  pintarCats(); pintar();
-}
-function pintarCats(){
-  let cats=["Todas",...new Set(tiendas.map(t=>t.categoria))];
-  document.getElementById("cats").innerHTML=cats.map(c=>`<button class="${c==catActiva?'active':''}" onclick="filtrar('${c}')">${c}</button>`).join("");
-}
-function filtrar(c){catActiva=c;pintarCats();pintar();}
-function pintar(){
-  let q=document.getElementById("buscador").value.toLowerCase();
-  let lista=tiendas.filter(t=>{
-    let okCat=catActiva=="Todas"||t.categoria==catActiva;
-    let okQ=!q||t.nombre.toLowerCase().includes(q)||(t.productos||[]).some(p=>p.nombre.toLowerCase().includes(q));
-    return okCat&&okQ;
-  });
-  let grid=document.getElementById("grid");
-  if(!lista.length){grid.innerHTML='<p class="empty">No hay tiendas todavía.<br>Pronto más sabor 😋</p>';return;}
-  grid.innerHTML=lista.map((t,i)=>{
-    let foto=t.logo||(t.productos&&t.productos[0]?t.productos[0].foto:"");
-    let prod=(t.productos||[]).slice(0,2).map(p=>p.nombre+" - $"+p.precio).join(" • ");
-    let wa=(t.whatsapp||"").replace(/\D/g,"");
-    if(wa.length==10) wa="1"+wa;
-    return `<div class="card">
-      <img src="${foto}" onerror="this.src='https://via.placeholder.com/400x200?text=Rico+Ya'">
-      <div class="card-body"><span class="badge">${t.categoria||""}</span><h3>${t.nombre}</h3><p>${t.desc||""}</p><p>⭐ ${prod||"Ver menú"}</p><a class="btn" href="tienda.html?id=${i}">Ver Menú 🍽️</a><a class="btn" style="background:#EA580C" href="https://wa.me/${wa}?text=Hola%20${encodeURIComponent(t.nombre)}%20quiero%20pedir%20en%20Rico%20Ya">Pedir por WhatsApp</a></div></div>`;
-  }).join("");
-}
-document.getElementById("buscador").addEventListener("input",pintar);
-cargar();
-</script>
-</body>
-</html>
+<html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Rico Ya - Pide Comida</title>
+<style>*{box-sizing:border-box;font-family:system-ui}body{background:#FFF7ED;padding:16px;margin:0}h1{color:#EA580C;text-align:center}.card{background:white;padding:16px;border-radius:16px;margin:12px 0;box-shadow:0 4px 12px rgba(0,0,0,.08)}button{width:100%;padding:13px;background:#EA580C;color:white;border:none;border-radius:12px;font-weight:700;font-size:16px;margin-top:10px}.prod{background:#FFF7ED;padding:10px;border-radius:10px;margin:8px 0;display:flex;justify-content:space-between;align-items:center}.prod button{width:auto;padding:8px 14px}</style></head>
+<body><h1>🍔 RICO YA</h1><p style="text-align:center">Pide sin clave, directo</p>
+<div class="card"><h2>🥪 Tostadas Roberto</h2><p>⭐ 4.8 • Abierto</p>
+<div id="m1" style="display:none"><div class="prod"><span>Arepa de Pollo - $3</span><button onclick="alert('✅ Pedido enviado!')">Pedir</button></div></div>
+<button onclick="document.getElementById('m1').style.display='block';this.style.display='none'">Ver menú</button></div>
+<div class="card"><h2>🍗 Crocanticas</h2><p>⭐ 4.9 • Abierto</p>
+<div id="m2" style="display:none"><div class="prod"><span>Pollo Frito - $5</span><button onclick="alert('✅ Pedido enviado!')">Pedir</button></div></div>
+<button onclick="document.getElementById('m2').style.display='block';this.style.display='none'">Ver menú</button></div>
+</body></html>
