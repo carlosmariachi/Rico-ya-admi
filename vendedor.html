@@ -1,60 +1,45 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Vendedor - Rico Ya</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tienda Roberto</title>
 <style>
-*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,Arial}
-body{background:#FFF7ED;padding:16px}
-h1{color:#EA580C;text-align:center} p.sub{text-align:center;color:#666;margin-bottom:16px}
-.card{background:white;border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 4px 12px rgba(0,0,0,.08)}
-input,select{width:100%;padding:12px;border-radius:10px;border:1px solid #ddd;margin:6px 0;font-size:16px}
-button{width:100%;padding:13px;border:none;border-radius:12px;background:#EA580C;color:white;font-weight:700;font-size:16px;margin-top:8px}
-button.green{background:#16A34A} button.gray{background:#6B7280}
-.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
-.pill{padding:6px 12px;border-radius:999px;background:#DCFCE7;color:#166534;font-weight:700}
-.pill.off{background:#FEE2E2;color:#991B1B}
-.pedido{border-left:5px solid #EA580C}
-.oculto{display:none}
+body { background: #FFF7ED; padding: 16px; font-family: system-ui; }
+.card { background: white; padding: 18px; border-radius: 16px; max-width: 420px; margin: 20px auto; }
+input { width: 100%; padding: 12px; margin: 8px 0; border-radius: 10px; border: 1px solid #ddd; }
+button { width: 100%; padding: 13px; background: #EA580C; color: white; border: none; border-radius: 12px; font-weight: 700; }
 </style>
 </head>
 <body>
-<div id="login">
-<h1>🍔 Rico Ya Vendedor</h1><p class="sub">App para el dueño de la tienda</p>
-<div class="card"><p>Escribe tu código de vendedor</p><input id="codigo" placeholder="Ej: ROBERTO123"><button onclick="entrar()">Entrar a mi tienda 🚀</button><p style="font-size:12px;color:#888;margin-top:8px">Por ahora usa: ROBERTO123 para probar con Tostadas Roberto</p></div>
+
+<div class="card" id="login">
+<h2>🥪 Tostadas Roberto</h2>
+<p>Entra con tu usuario y clave</p>
+<input id="u" placeholder="Usuario">
+<input id="p" type="password" placeholder="Clave">
+<button onclick="entrar()">Entrar</button>
+<p id="err" style="color:red"></p>
 </div>
 
-<div id="app" class="oculto">
-<div class="top"><h2 id="nombreTienda">Mi Tienda</h2><span id="estado" class="pill">● ABIERTO</span></div>
-<button class="gray" onclick="cambiarEstado()">Cambiar a Cerrado / Abierto</button>
-
-<div class="card"><h3>📦 Pedidos Nuevos</h3><div id="pedidos"><p>No hay pedidos todavía. Cuando alguien pida, sale aquí.</p></div><button class="green" onclick="simularPedido()">Probar: Simular un pedido 🔔</button></div>
-
-<div class="card"><h3>➕ Agregar Producto</h3><input id="pNombre" placeholder="Nombre: Ej Arepa de queso"><input id="pPrecio" type="number" placeholder="Precio: Ej 150"><button onclick="agregarProd()">Agregar Producto</button><div id="misProductos"></div></div>
-<button class="gray" onclick="salir()">Salir</button>
+<div class="card" id="panel" style="display:none">
+<h2>✅ ¡Hola Roberto!</h2>
+<p>Tienda abierta</p>
+<h3>Pedidos de hoy:</h3>
+<p>Todavía no hay pedidos.</p>
+<button onclick="location.reload()">Actualizar pedidos</button>
 </div>
 
 <script>
-let tienda=null, abierto=true;
-let productos=JSON.parse(localStorage.getItem("vendedor_productos")||'[{"nombre":"Arepa de pollo","precio":3}]');
-let pedidos=JSON.parse(localStorage.getItem("vendedor_pedidos")||"[]");
-function entrar(){
-  let c=document.getElementById("codigo").value.trim().toUpperCase();
-  if(c=="ROBERTO123"){tienda="Tostadas Roberto";} else if(c){tienda="Mi Tienda - "+c;} else{alert("Pon tu código");return;}
-  document.getElementById("login").classList.add("oculto");
-  document.getElementById("app").classList.remove("oculto");
-  document.getElementById("nombreTienda").innerText=tienda;
-  pintar();
+function entrar() {
+  if (document.getElementById('u').value == 'roberto' && document.getElementById('p').value == '1234') {
+    document.getElementById('login').style.display = 'none';
+    document.getElementById('panel').style.display = 'block';
+  } else {
+    document.getElementById('err').innerText = 'Usuario o clave malos, prueba roberto / 1234';
+  }
 }
-function cambiarEstado(){abierto=!abierto;let e=document.getElementById("estado");e.innerText=abierto?"● ABIERTO":"● CERRADO";e.className="pill"+(abierto?"":" off");alert(abierto?"Tu tienda está ABIERTA, la gente puede pedir":"Tu tienda está CERRADA, nadie puede pedir");}
-function agregarProd(){let n=document.getElementById("pNombre").value,p=document.getElementById("pPrecio").value;if(!n||!p){alert("Pon nombre y precio");return;}productos.push({nombre:n,precio:p});localStorage.setItem("vendedor_productos",JSON.stringify(productos));document.getElementById("pNombre").value="";document.getElementById("pPrecio").value="";pintar();}
-function simularPedido(){pedidos.unshift({cliente:"Cliente de prueba",item:"Arepa de pollo x1 - $3",hora:new Date().toLocaleTimeString(),estado:"Nuevo"});localStorage.setItem("vendedor_pedidos",JSON.stringify(pedidos));pintar();alert("🔔 ¡Nuevo pedido! Revisa tu app");}
-function pintar(){
-  document.getElementById("misProductos").innerHTML="<h4 style='margin-top:12px'>Mis productos:</h4>"+productos.map(p=>`<p>• ${p.nombre} - $${p.precio}</p>`).join("");
-  document.getElementById("pedidos").innerHTML=pedidos.length?pedidos.map((pe,i)=>`<div class="card pedido"><b>${pe.cliente}</b><br>${pe.item}<br><small>${pe.hora} - ${pe.estado}</small><br><button class="green" onclick="aceptar(${i})">✅ Aceptar Pedido</button></div>`).join(""):"<p>No hay pedidos todavía.</p>";
-}
-function aceptar(i){pedidos[i].estado="Aceptado ✅";localStorage.setItem("vendedor_pedidos",JSON.stringify(pedidos));pintar();}
-function salir(){location.reload();}
 </script>
+
 </body>
 </html>
