@@ -47,5 +47,28 @@ let total=0, items=[];
 function add(n,p){items.push(n);total+=p;document.getElementById('cart').style.display='block';document.getElementById('cartText').innerText=items.length+' productos • Total $'+total.toFixed(2)+' - Ver carrito';}
 function pedir(){let msg='Hola Crocanticas! Quiero pedir en RICO YA:%0A'+items.join('%0A')+'%0A Total: $'+total.toFixed(2); window.open('https://wa.me/18090000000?text='+msg);}
 </script>
+<script type="module">
+  // Import the functions you need from the SDKs you need
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+  import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-analytics.js";
+  // TODO: Add SDKs for Firebase products that you want to use
+  // https://firebase.google.com/docs/web/setup#available-libraries
+
+  // Your web app's Firebase configuration
+  // For Firebase JS SDK v7.20.0 and later, measurementId is optional
+  const firebaseConfig = {
+    apiKey: "AIzaSyC1IP9-v9D48GqiOdfifVkLGtr9oQOfGU8",
+    authDomain: "rico-ya.firebaseapp.com",
+    projectId: "rico-ya",
+    storageBucket: "rico-ya.firebasestorage.app",
+    messagingSenderId: "432295073934",
+    appId: "1:432295073934:web:d974908d1391793c6251df",
+    measurementId: "G-N9B8CGZ5WW"
+  };
+
+  // Initialize Firebase
+  const app = initializeApp(firebaseConfig);
+  const analytics = getAnalytics(app);
+</script>
 </body>
 </html>
